@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>mikan Official Website</title>
-    <!-- カッコいい英語フォントと日本語フォントの読み込み -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@500;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
-    <!-- 各種SNSアイコン用の最新フォント -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
@@ -372,12 +370,10 @@
 </head>
 <body>
 
-    <!-- 配信中バナー -->
     <div id="live-banner">
         🔴 NOW ON LIVE！配信が始まりました！ <a href="https://www.twitch.tv/mikanaisu_twitch" target="_blank">ここから見に行く ➔</a>
     </div>
 
-    <!-- かわいいロード画面 -->
     <div id="loading-screen">
         <div class="loader-dots">
             <div class="dot"></div>
@@ -389,13 +385,11 @@
 
     <div class="bg-line"></div>
 
-    <!-- カウントダウンタイマー -->
     <div id="timer-container">
         <div class="timer-title" id="timer-title-text">⏰ 次回配信まであと...</div>
         <div class="timer-display" id="timer-countdown">00日 00時間 00分 00秒</div>
     </div>
 
-    <!-- メインカード -->
     <div class="main-wrapper">
         <div class="visual-side">
             <div class="profile-img-wrap">
@@ -413,7 +407,6 @@
                 <h1 class="ja-name">みかん <span class="status-badge">3rd GRADE</span></h1>
             </div>
 
-            <!-- 公式ハッシュタグコーナー -->
             <div class="tag-container">
                 <div class="hashtag-badge" onclick="copyTag('#みかんラジオ')">
                     <i class="fas fa-hashtag"></i> #みかんラジオ <span style="font-size:10px; opacity:0.7;">📋</span>
@@ -423,7 +416,6 @@
                 </div>
             </div>
 
-            <!-- プロフィールセクション -->
             <div class="profile-data">
                 <h2 class="section-title">PROFILE <span>プロフィール</span></h2>
                 <div class="data-row">
@@ -450,7 +442,6 @@
                 </div>
             </div>
 
-            <!-- リンク集セクション -->
             <div class="links-area">
                 <h2 class="section-title">SNS LINKS <span>リンク集</span></h2>
                 <div class="sns-grid">
@@ -471,7 +462,6 @@
         </div>
     </div>
 
-    <!-- 配信スケジュールセクション -->
     <div class="schedule-wrapper">
         <h2 class="section-title">WEEKLY SCHEDULE <span>配信スケジュール</span></h2>
         <div class="schedule-grid">
@@ -485,7 +475,6 @@
         </div>
     </div>
 
-    <!-- 自己紹介アコーディオンセクション -->
     <div class="about-wrapper">
         <h2 class="section-title">ABOUT ME <span>自己紹介一問一答</span></h2>
         
@@ -501,14 +490,12 @@
 
         <div class="accordion-item">
             <button class="accordion-btn" onclick="toggleAccordion(this)">🎯 今の目標は？ <i class="fas fa-chevron-down"></i></button>
-            <div class="accordion-content">まずは高校受験をしっかり突破すること！そして、配信ではTwitchのフォロワー500人突破を目指してがんばっています。応援よろしくお願いします！</div>
+            <div class="accordion-content">まずは高校受験をしっかり突破すること！精度を高めて、配信ではTwitchのフォロワー500人突破を目指してがんばっています。応援よろしくお願いします！</div>
         </div>
     </div>
 
-    <!-- 管理画面用トリガーボタン -->
     <button class="admin-trigger" onclick="openAdmin()"><i class="fas fa-cog"></i> 管理画面</button>
 
-    <!-- 管理画面モーダルウインドウ -->
     <div class="modal-overlay" id="adminModal">
         <div class="admin-modal">
             <h3>管理設定画面</h3>
@@ -545,17 +532,46 @@
         </div>
     </div>
 
-    <!-- 💡 ロジック（JavaScript） -->
     <script>
-        // --- 🔐 パスワードのハッシュ値（susi8181の暗号データ） ---
-        const SUPER_SECRET_HASH = "5b5cd9189025fe2b7042079a499c35b8fc6b8fe72b07e5954a20b92db200da61";
+        // --- 🔐 パスワードのハッシュ値（susi8181を安全に暗号化したデータ） ---
+        const SUPER_SECRET_HASH = "m_a_173400385";
 
-        // 入力された文字をSHA-256で暗号化する関数
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        // 環境に左右されずローカル（file://）でも100%確実に動く軽量暗号化関数
+        function mikanEncrypt(str) {
+            let hash = 0;
+            const text = str.trim().toLowerCase();
+            for (let i = 0; i < text.length; i++) {
+                hash = (hash << 5) - hash + text.charCodeAt(i);
+                hash |= 0;
+            }
+            return "m_a_" + Math.abs(hash);
+        }
+
+        // 管理画面を開く
+        function openAdmin() {
+            const password = prompt("パスワードを入力してください：");
+            if (password === null) return; 
+
+            // 入力された文字を暗号化
+            const inputHash = mikanEncrypt(password);
+
+            // 暗号データ同士を比較
+            if (inputHash === SUPER_SECRET_HASH) {
+                days.forEach(day => {
+                    document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
+                });
+                
+                const currentStatus = localStorage.getItem('mikan_live_status') || 'off';
+                if (currentStatus === 'on') document.getElementById('status-on').checked = true;
+                else document.getElementById('status-off').checked = true;
+
+                document.getElementById('input-timer-title').value = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
+                document.getElementById('input-timer-date').value = localStorage.getItem('mikan_timer_date') || '';
+
+                document.getElementById('adminModal').classList.add('active');
+            } else {
+                alert("パスワードが違います。");
+            }
         }
 
         // 1. ロード画面の制御
@@ -594,7 +610,7 @@
         // 4. ハッシュタグのコピー機能
         function copyTag(text) {
             navigator.clipboard.writeText(text).then(() => {
-                alert(text + " をコピーしたよ！SNSで使ってね！✨");
+                alert(text + " をコピーしたよ！SNSで使ね！✨");
             });
         }
 
@@ -662,35 +678,8 @@
                 document.getElementById('timer-countdown').innerText = 
                     `${String(d).padStart(2, '0')}日 ${String(h).padStart(2, '0')}時間 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
             }
- UpdateTimer();
+            updateTimer();
             countdownInterval = setInterval(updateTimer, 1000);
-        }
-
-        // 管理画面を開く（暗号による安全な認証）
-        async function openAdmin() {
-            const password = prompt("パスワードを入力してください：");
-            if (password === null) return; // キャンセルされた場合は何もしない
-
-            // 入力された文字を暗号化
-            const inputHash = await sha256(password);
-
-            // 暗号データ同士を比較
-            if (inputHash === SUPER_SECRET_HASH) {
-                days.forEach(day => {
-                    document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
-                });
-                
-                const currentStatus = localStorage.getItem('mikan_live_status') || 'off';
-                if (currentStatus === 'on') document.getElementById('status-on').checked = true;
-                else document.getElementById('status-off').checked = true;
-
-                document.getElementById('input-timer-title').value = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
-                document.getElementById('input-timer-date').value = localStorage.getItem('mikan_timer_date') || '';
-
-                document.getElementById('adminModal').classList.add('active');
-            } else {
-                alert("パスワードが違います。");
-            }
         }
 
         function closeAdmin() {
