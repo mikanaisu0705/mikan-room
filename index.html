@@ -136,7 +136,17 @@
             100% { transform: translate(-50%, -50%) scale(1.5) rotate(180deg); opacity: 0; }
         }
 
-        /* --- 背景装飾 --- */
+        /* --- 背景装飾と秘密のエリア --- */
+        .secret-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 120px;
+            height: 120px;
+            z-index: 9998;
+            cursor: default;
+            background: transparent; /* 完全に透明で見えない */
+        }
         body::before {
             content: "MIKAN";
             position: fixed;
@@ -229,7 +239,7 @@
             flex: 1.3; padding: 50px; display: flex; flex-direction: column; justify-content: center;
         }
         .name-area { margin-bottom: 20px; }
-        .en-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 900; color: #fda085; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 5px; }
+        .en-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 900; color: #fda085; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 5px; cursor: pointer; }
         .ja-name { font-size: 36px; font-weight: 800; color: #222; display: flex; align-items: center; gap: 12px; }
         .status-badge { font-size: 12px; background: #222; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
 
@@ -330,10 +340,6 @@
         }
 
         /* --- 管理画面・編集モーダル --- */
-        .admin-trigger {
-            position: fixed; bottom: 20px; right: 20px; background: #222; color: #fff; border: none;
-            padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; z-index: 100; font-size: 12px;
-        }
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6);
             z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
@@ -370,6 +376,8 @@
 </head>
 <body>
 
+    <div class="secret-zone" onclick="clickSecretZone()"></div>
+
     <div id="live-banner">
         🔴 NOW ON LIVE！配信が始まりました！ <a href="https://www.twitch.tv/mikanaisu_twitch" target="_blank">ここから見に行く ➔</a>
     </div>
@@ -403,7 +411,7 @@
 
         <div class="info-side">
             <div class="name-area">
-                <p class="en-name">Mikan Ice</p>
+                <p class="en-name" onclick="clickSecretZone()">Mikan Ice</p>
                 <h1 class="ja-name">みかん <span class="status-badge">3rd GRADE</span></h1>
             </div>
 
@@ -494,8 +502,6 @@
         </div>
     </div>
 
-    <button class="admin-trigger" onclick="openAdmin()"><i class="fas fa-cog"></i> 管理画面</button>
-
     <div class="modal-overlay" id="adminModal">
         <div class="admin-modal">
             <h3>管理設定画面</h3>
@@ -533,45 +539,42 @@
     </div>
 
     <script>
-        // --- 🔐 パスワードのハッシュ値（susi8181を安全に暗号化したデータ） ---
-        const SUPER_SECRET_HASH = "m_a_173400385";
+        // --- 🤫 隠しコマンド（3回連続クリック）の判定ロジック ---
+        let clickCount = 0;
+        let clickTimeout;
 
-        // 環境に左右されずローカル（file://）でも100%確実に動く軽量暗号化関数
-        function mikanEncrypt(str) {
-            let hash = 0;
-            const text = str.trim().toLowerCase();
-            for (let i = 0; i < text.length; i++) {
-                hash = (hash << 5) - hash + text.charCodeAt(i);
-                hash |= 0;
+        function clickSecretZone() {
+            clickCount++;
+            
+            // 3回連続でクリックされた場合
+            if (clickCount === 3) {
+                clickCount = 0;
+                clearTimeout(clickTimeout);
+                openAdmin(); // 管理画面を展開！
+                return;
             }
-            return "m_a_" + Math.abs(hash);
+
+            // 1秒間次のクリックがなければカウントをリセット
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => {
+                clickCount = 0;
+            }, 1000);
         }
 
-        // 管理画面を開く
+        // 管理画面をカチッと開く（文字入力はもう必要なし！）
         function openAdmin() {
-            const password = prompt("パスワードを入力してください：");
-            if (password === null) return; 
+            days.forEach(day => {
+                document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
+            });
+            
+            const currentStatus = localStorage.getItem('mikan_live_status') || 'off';
+            if (currentStatus === 'on') document.getElementById('status-on').checked = true;
+            else document.getElementById('status-off').checked = true;
 
-            // 入力された文字を暗号化
-            const inputHash = mikanEncrypt(password);
+            document.getElementById('input-timer-title').value = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
+            document.getElementById('input-timer-date').value = localStorage.getItem('mikan_timer_date') || '';
 
-            // 暗号データ同士を比較
-            if (inputHash === SUPER_SECRET_HASH) {
-                days.forEach(day => {
-                    document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
-                });
-                
-                const currentStatus = localStorage.getItem('mikan_live_status') || 'off';
-                if (currentStatus === 'on') document.getElementById('status-on').checked = true;
-                else document.getElementById('status-off').checked = true;
-
-                document.getElementById('input-timer-title').value = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
-                document.getElementById('input-timer-date').value = localStorage.getItem('mikan_timer_date') || '';
-
-                document.getElementById('adminModal').classList.add('active');
-            } else {
-                alert("パスワードが違います。");
-            }
+            document.getElementById('adminModal').classList.add('active');
         }
 
         // 1. ロード画面の制御
@@ -610,7 +613,7 @@
         // 4. ハッシュタグのコピー機能
         function copyTag(text) {
             navigator.clipboard.writeText(text).then(() => {
-                alert(text + " をコピーしたよ！SNSで使ね！✨");
+                alert(text + " をコピーしたよ！SNSで使ってね！✨");
             });
         }
 
@@ -682,10 +685,12 @@
             countdownInterval = setInterval(updateTimer, 1000);
         }
 
+        // 管理画面を閉じる
         function closeAdmin() {
             document.getElementById('adminModal').classList.remove('active');
         }
 
+        // 設定の保存
         function saveAllSettings() {
             days.forEach(day => {
                 const val = document.getElementById('input-' + day).value;
