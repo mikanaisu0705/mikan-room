@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mikan Official Website</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@500;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- 全体の設定 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', 'Montserrat', sans-serif;
+            background-color: #fcfbf9;
+            color: #222;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding-bottom: 60px;
+        }
+
+        /* --- ✨ 新機能：かわいいロード画面 --- */
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #fff;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        /* ビタミンカラーの円がぽよぽよ跳ねるアニメーション */
+        .loader-dots {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .dot {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+        .dot:nth-child(1) { background-color: #fda085; animation-delay: 0s; }
+        .dot:nth-child(2) { background-color: #f6d365; animation-delay: 0.15s; }
+        .dot:nth-child(3) { background-color: #e65c00; animation-delay: 0.3s; }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        .loader-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            color: #e65c00;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        /* --- キラキラエフェクトのスタイル --- */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            background: transparent;
+            color: #fda085;
+            font-size: 14px;
+            line-height: 1;
+            z-index: 9999;
+            animation: sparkleAnim 0.8s linear forwards;
+        }
+        @keyframes sparkleAnim {
+            0% { transform: translate(-50%, -50%) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5) rotate(180deg); opacity: 0; }
+        }
+
+        /* --- ホロライブ風の背景装飾 --- */
+        body::before {
+            content: "MIKAN";
+            position: fixed;
+            top: -50px;
+            right: -50px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 20vw;
+            font-weight: 900;
+            color: rgba(254, 160, 133, 0.06);
+            line-height: 1;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(246,211,101,0.15) 0%, rgba(255,255,255,0) 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-line {
+            position: fixed;
+            top: 20%;
+            left: -5%;
+            width: 110%;
+            height: 150px;
+            background: linear-gradient(90deg, rgba(253,160,133,0.05) 0%, rgba(246,211,101,0.05) 100%);
+            transform: rotate(-12deg);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- メインコンテナ --- */
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 40px 20px 20px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(253, 160, 133, 0.15);
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+        }
+
+        /* --- 左側：ビジュアルエリア --- */
+        .visual-side {
+            flex: 1.1;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            min-height: 450px;
+        }
+
+        .visual-side::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -1px;
+            width: 60px;
+            height: 100%;
+            background: #fff;
+            transform: skewX(-6deg);
+            transform-origin: top right;
+        }
+
+        .profile-img-wrap {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            z-index: 2;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 28px;
+            border: 6px solid #fff;
+            box-shadow: 0 15px 35px rgba(211, 84, 0, 0.25);
+        }
+
+        .img-deco {
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            width: 80px;
+            height: 80px;
+            border-top: 5px solid #fff;
+            border-left: 5px solid #fff;
+            border-radius: 12px 0 0 0;
+        }
+
+        /* --- ✨ 新機能：公式風ボイス再生ボタン --- */
+        .voice-btn-wrap {
+            position: absolute;
+            bottom: 30px;
+            z-index: 3;
+        }
+        .btn-voice {
+            background: #fff;
+            color: #e65c00;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-voice:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            background: #fff9f5;
+        }
+
+        /* --- 右側：情報エリア --- */
+        .info-side {
+            flex: 1.3;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .name-area {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .en-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            color: #fda085;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .ja-name {
+            font-size: 36px;
+            font-weight: 800;
+            color: #222;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            background: #222;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* --- LIVEステータスランプの設定 --- */
+        .live-lamp-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .live-lamp {
+            width: 10px;
+            height: 10px;
+            background-color: #ff3333;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #ff3333;
+            animation: lampBlink 1.2s infinite alternate;
+        }
+        @keyframes lampBlink {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 12px #ff3333; }
+        }
+
+        /* プロフィールデータ表 */
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            color: #222;
+            border-bottom: 2px solid #222;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title span {
+            font-size: 11px;
+            font-family: 'Noto Sans JP', sans-serif;
+            color: #fda085;
+            font-weight: 800;
+        }
+
+        .profile-data {
+            margin-bottom: 35px;
+        }
+
+        .data-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0eadd;
+            font-size: 14px;
+        }
+
+        .data-key {
+            width: 110px;
+            font-weight: 800;
+            color: #e65c00;
+        }
+
+        .data-val {
+            flex: 1;
+            color: #444;
+            font-weight: 500;
+        }
+
+        .goal-text {
+            color: #d35400;
+            font-weight: 800;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- リンクボタン --- */
+        .sns-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .btn-holo {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            background-color: #fff;
+            border: 2px solid #222;
+            border-radius: 14px;
+            color: #222;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            box-shadow: 4px 4px 0px #222;
+        }
+
+        .btn-holo i {
+            font-size: 20px;
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-holo.twitch-main {
+            background: #222;
+            color: #fff;
+            border-color: #222;
+            box-shadow: 4px 4px 0px #fda085;
+        }
+        .btn-holo.twitch-main i {
+            color: #a370f7;
+        }
+
+        .btn-holo:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px #222;
+        }
+        .btn-holo.twitch-main:hover {
+            box-shadow: 7px 7px 0px #fda085;
+            background: #333;
+        }
+
+        .btn-holo:hover i {
+            transform: scale(1.2) rotate(-8deg);
+        }
+
+        .btn-holo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 100%);
+            transform: skewX(-25deg);
+            transition: all 0.75s ease;
+        }
+        .btn-holo:hover::before {
+            left: 150%;
+        }
+
+        /* --- 配信スケジュールセクション --- */
+        .schedule-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 20px 40px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(253, 160, 133, 0.1);
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .day-card {
+            background: #fff;
+            border: 2px solid #222;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: 2px 2px 0px #222;
+        }
+
+        .day-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #222;
+            margin-bottom: 8px;
+        }
+
+        .day-card.sat .day-name { color: #2575fc; }
+        .day-card.sun .day-name { color: #f857a6; }
+
+        .day-content {
+            font-size: 12px;
+            color: #444;
+            min-height: 40px;
+            word-break: break-all;
+            font-weight: 500;
+        }
+
+        /* --- 管理画面・編集モーダルスタイル --- */
+        .admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #222;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .admin-trigger:hover { background: #444; transform: scale(1.05); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .admin-modal {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .admin-modal h3 { margin-bottom: 15px; color: #e65c00; }
+        .edit-row { display: flex; margin-bottom: 10px; align-items: center; }
+        .edit-row label { width: 50px; font-weight: bold; font-size: 14px; }
+        .edit-row input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+        .modal-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .modal-btns button { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
+        .btn-save { background: #fda085; color: white; }
+        .btn-cancel { background: #ddd; }
+
+        @keyframes pulse { 0% { opacity: 0.9; } 50% { opacity: 1; transform: scale(1.01); } 100% { opacity: 0.9; } }
+
+        /* --- レスポンシブ対応 --- */
+        @media (max-width: 768px) {
+            .main-wrapper { flex-direction: column; margin: 20px 15px; border-radius: 24px; }
+            .visual-side { min-height: 320px; padding: 30px; }
+            .visual-side::after { top: auto; bottom: -1px; right: 0; width: 100%; height: 40px; transform: skewY(-4deg); transform-origin: bottom right; }
+            .profile-img-wrap { width: 160px; height: 160px; }
+            .info-side { padding: 35px 25px; }
+            .ja-name { font-size: 28px; }
+            .schedule-grid { grid-template-columns: repeat(4, 1fr); }
+            .voice-btn-wrap { bottom: 45px; }
+        }
+        @media (max-width: 480px) {
+            .schedule-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <div class="loader-text">LOADING MIKAN'S ROOM...</div>
+    </div>
+
+    <div class="bg-line"></div>
+
+    <div class="main-wrapper">
+        <div class="visual-side">
+            <div class="profile-img-wrap">
+                <div class="img-deco"></div>
+                <img src="Test2.jpg" alt="mikan" class="profile-img">
+            </div>
+            <div class="voice-btn-wrap">
+                <button class="btn-voice" onclick="playVoice()"><i class="fas fa-volume-up"></i> VOICE PLAY</button>
+            </div>
+        </div>
+
+        <div class="info-side">
+            <div class="name-area">
+                <p class="en-name">Mikan Ice</p>
+                <h1 class="ja-name">みかん <span class="status-badge">3rd GRADE</span></h1>
+            </div>
+
+            <div class="profile-data">
+                <h2 class="section-title">PROFILE <span>プロフィール</span></h2>
+                <div class="data-row">
+                    <div class="data-key">STATUS</div>
+                    <div class="data-val live-lamp-container">
+                        <span class="live-lamp"></span> 高校受験生 ✍️
+                    </div>
+                </div>
+                <div class="data-row">
+                    <div class="data-key">GAME</div>
+                    <div class="data-val">VALORANT（ヴァロラント）に変身中 🎮</div>
+                </div>
+                <div class="data-row">
+                    <div class="data-key">HOBBY</div>
+                    <div class="data-val">バレーボール 🏐</div>
+                </div>
+                <div class="data-row">
+                    <div class="data-key">ARTIST</div>
+                    <div class="data-val">優里 🎵</div>
+                </div>
+                <div class="data-row" style="border-bottom: none;">
+                    <div class="data-key">GOAL</div>
+                    <div class="data-val goal-text">🎯 Twitchフォロワー500人突破！</div>
+                </div>
+            </div>
+
+            <div class="links-area">
+                <h2 class="section-title">SNS LINKS <span>リンク集</span></h2>
+                <div class="sns-grid">
+                    <a href="https://www.twitch.tv/mikanaisu_twitch" class="btn-holo twitch-main" target="_blank">
+                        <i class="fab fa-twitch"></i> Twitch (メイン配信サイト)
+                    </a>
+                    <a href="https://x.com/mikan_twitch" class="btn-holo" target="_blank">
+                        <i class="fa-brands fa-x-twitter" style="color: #000;"></i> X (旧Twitter)
+                    </a>
+                    <a href="https://www.youtube.com/@mikan_aisu" class="btn-holo" target="_blank">
+                        <i class="fab fa-youtube" style="color: #ff0000;"></i> YouTube
+                    </a>
+                    <a href="https://twitcasting.tv/c:akki_akimitu" class="btn-holo" target="_blank">
+                        <i class="fas fa-broadcast-tower" style="color: #00a0e9;"></i> ツイキャス
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="schedule-wrapper">
+        <h2 class="section-title">WEEKLY SCHEDULE <span>配信スケジュール</span></h2>
+        <div class="schedule-grid">
+            <div class="day-card"><div class="day-name">MON</div><div class="day-content" id="disp-mon">お休み</div></div>
+            <div class="day-card"><div class="day-name">TUE</div><div class="day-content" id="disp-tue">お休み</div></div>
+            <div class="day-card"><div class="day-name">WED</div><div class="day-content" id="disp-wed">お休み</div></div>
+            <div class="day-card"><div class="day-name">THU</div><div class="day-content" id="disp-thu">お休み</div></div>
+            <div class="day-card"><div class="day-name">FRI</div><div class="day-content" id="disp-fri">お休み</div></div>
+            <div class="day-card sat"><div class="day-name">SAT</div><div class="day-content" id="disp-sat">お休み</div></div>
+            <div class="day-card sun"><div class="day-name">SUN</div><div class="day-content" id="disp-sun">お休み</div></div>
+        </div>
+    </div>
+
+    <button class="admin-trigger" onclick="openAdmin()"><i class="fas fa-cog"></i> 管理画面</button>
+
+    <div class="modal-overlay" id="adminModal">
+        <div class="admin-modal">
+            <h3>スケジュール編集</h3>
+            <div id="scheduleForm">
+                <div class="edit-row"><label>月</label><input type="text" id="input-mon"></div>
+                <div class="edit-row"><label>火</label><input type="text" id="input-tue"></div>
+                <div class="edit-row"><label>水</label><input type="text" id="input-wed"></div>
+                <div class="edit-row"><label>木</label><input type="text" id="input-thu"></div>
+                <div class="edit-row"><label>金</label><input type="text" id="input-fri"></div>
+                <div class="edit-row"><label>土</label><input type="text" id="input-sat"></div>
+                <div class="edit-row"><label>日</label><input type="text" id="input-sun"></div>
+                <div class="modal-btns">
+                    <button class="btn-cancel" onclick="closeAdmin()">キャンセル</button>
+                    <button class="btn-save" onclick="saveSchedule()">保存する</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. かわいいロード画面の制御
+        window.addEventListener('load', function() {
+            const loader = document.getElementById('loading-screen');
+            // ページが完全に読み込まれたら、少しだけ余韻を残してフェードアウト
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 600);
+            }, 1000); // 1秒間ロード画面を表示
+        });
+
+        // 2. マウス追従キラキラエフェクト
+        document.addEventListener('mousemove', function(e) {
+            if (Math.random() > 0.15) return;
+
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.innerHTML = '✨';
+            sparkle.style.left = e.pageX + 'px';
+            sparkle.style.top = e.pageY + 'px';
+
+            const size = Math.random() * 10 + 10;
+            sparkle.style.fontSize = size + 'px';
+            
+            const colors = ['#fda085', '#f6d365', '#ffcc00', '#ff6600'];
+            sparkle.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => { scribble.remove(); }, 800);
+        });
+
+        // 3. ボイス再生機能
+        function playVoice() {
+            const audio = new Audio('voice.mp3'); // 同じフォルダに voice.mp3 を置くと鳴ります
+            audio.play().catch(error => {
+                alert("同じフォルダに「voice.mp3」という音声ファイルを置くと、あなたの声やBGMをここで再生できるようになります！🎧");
+            });
+        }
+
+        // 4. スケジュール管理機能（パスワード：susi8181）
+        const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+        window.onload = function() {
+            days.forEach(day => {
+                const savedData = localStorage.getItem('sched_' + day);
+                if (savedData) {
+                    document.getElementById('disp-' + day).innerText = savedData;
+                }
+            });
+        };
+
+        function openAdmin() {
+            const password = prompt("パスワードを入力してください：");
+            if (password === "susi8181") {
+                days.forEach(day => {
+                    document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
+                });
+                document.getElementById('adminModal').classList.add('active');
+            } else if (password !== null) {
+                alert("パスワードが違います。");
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        function saveSchedule() {
+            days.forEach(day => {
+                const val = document.getElementById('input-' + day).value;
+                localStorage.setItem('sched_' + day, val);
+                document.getElementById('disp-' + day).innerText = val || "お休み";
+            });
+            alert("スケジュールを更新しました！");
+            closeAdmin();
+        }
+    </script>
+</body>
+</html>
