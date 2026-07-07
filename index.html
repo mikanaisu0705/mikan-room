@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>mikan Official Website</title>
+    <!-- カッコいい英語フォントと日本語フォントの読み込み -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@500;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+    <!-- 各種SNSアイコン用の最新フォント -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
@@ -29,7 +31,7 @@
             padding-bottom: 60px;
         }
 
-        /* --- ✨ 新機能：かわいいロード画面 --- */
+        /* --- かわいいロード画面 --- */
         #loading-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -41,7 +43,6 @@
             align-items: center;
             transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1);
         }
-        /* ビタミンカラーの円がぽよぽよ跳ねるアニメーション */
         .loader-dots {
             display: flex;
             gap: 12px;
@@ -67,7 +68,61 @@
             font-size: 14px;
         }
 
-        /* --- キラキラエフェクトのスタイル --- */
+        /* --- リアルタイム配信中バナー --- */
+        #live-banner {
+            width: 100%;
+            background: linear-gradient(90deg, #ff0055, #ff5500);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 2px;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(255, 0, 85, 0.3);
+            display: none;
+            animation: pulseBanner 2s infinite alternate;
+        }
+        #live-banner a {
+            color: #fff;
+            text-decoration: underline;
+            margin-left: 10px;
+            font-weight: 900;
+        }
+        @keyframes pulseBanner {
+            from { background: linear-gradient(90deg, #ff0055, #ff5500); }
+            to { background: linear-gradient(90deg, #dd0044, #dd3300); }
+        }
+
+        /* --- カウントダウンタイマー --- */
+        #timer-container {
+            width: 100%;
+            max-width: 960px;
+            margin: 80px 20px 0 20px;
+            background: rgba(230, 92, 0, 0.1);
+            border: 2px dashed #e65c00;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            display: none;
+        }
+        .timer-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #e65c00;
+            margin-bottom: 5px;
+        }
+        .timer-display {
+            font-family: 'Oswald', sans-serif;
+            font-size: 24px;
+            font-weight: bold;
+            color: #222;
+            letter-spacing: 1px;
+        }
+
+        /* --- キラキラエフェクト --- */
         .sparkle {
             position: absolute;
             pointer-events: none;
@@ -83,7 +138,7 @@
             100% { transform: translate(-50%, -50%) scale(1.5) rotate(180deg); opacity: 0; }
         }
 
-        /* --- ホロライブ風の背景装飾 --- */
+        /* --- 背景装飾 --- */
         body::before {
             content: "MIKAN";
             position: fixed;
@@ -97,19 +152,6 @@
             z-index: 0;
             pointer-events: none;
         }
-
-        body::after {
-            content: "";
-            position: fixed;
-            bottom: -10%;
-            left: -10%;
-            width: 50vw;
-            height: 50vw;
-            background: radial-gradient(circle, rgba(246,211,101,0.15) 0%, rgba(255,255,255,0) 70%);
-            z-index: 0;
-            pointer-events: none;
-        }
-
         .bg-line {
             position: fixed;
             top: 20%;
@@ -128,7 +170,7 @@
             z-index: 1;
             width: 100%;
             max-width: 960px;
-            margin: 40px 20px 20px 20px;
+            margin: 20px;
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -140,7 +182,6 @@
             overflow: hidden;
         }
 
-        /* --- 左側：ビジュアルエリア --- */
         .visual-side {
             flex: 1.1;
             background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
@@ -151,14 +192,10 @@
             padding: 40px;
             min-height: 450px;
         }
-
         .visual-side::after {
             content: "";
             position: absolute;
-            top: 0;
-            right: -1px;
-            width: 60px;
-            height: 100%;
+            top: 0; right: -1px; width: 60px; height: 100%;
             background: #fff;
             transform: skewX(-6deg);
             transform-origin: top right;
@@ -170,333 +207,146 @@
             height: 240px;
             z-index: 2;
         }
-
         .profile-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 28px;
-            border: 6px solid #fff;
+            width: 100%; height: 100%; object-fit: cover;
+            border-radius: 28px; border: 6px solid #fff;
             box-shadow: 0 15px 35px rgba(211, 84, 0, 0.25);
         }
-
         .img-deco {
-            position: absolute;
-            top: -15px;
-            left: -15px;
-            width: 80px;
-            height: 80px;
-            border-top: 5px solid #fff;
-            border-left: 5px solid #fff;
-            border-radius: 12px 0 0 0;
+            position: absolute; top: -15px; left: -15px; width: 80px; height: 80px;
+            border-top: 5px solid #fff; border-left: 5px solid #fff; border-radius: 12px 0 0 0;
         }
 
-        /* --- ✨ 新機能：公式風ボイス再生ボタン --- */
-        .voice-btn-wrap {
-            position: absolute;
-            bottom: 30px;
-            z-index: 3;
-        }
+        .voice-btn-wrap { position: absolute; bottom: 30px; z-index: 3; }
         .btn-voice {
-            background: #fff;
-            color: #e65c00;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 30px;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            background: #fff; color: #e65c00; border: none; padding: 10px 20px;
+            border-radius: 30px; font-weight: 800; font-size: 13px; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 8px;
             transition: all 0.3s ease;
         }
-        .btn-voice:hover {
-            transform: scale(1.05) translateY(-2px);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
-            background: #fff9f5;
-        }
+        .btn-voice:hover { transform: scale(1.05) translateY(-2px); background: #fff9f5; }
 
         /* --- 右側：情報エリア --- */
         .info-side {
-            flex: 1.3;
-            padding: 50px;
+            flex: 1.3; padding: 50px; display: flex; flex-direction: column; justify-content: center;
+        }
+        .name-area { margin-bottom: 20px; }
+        .en-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 900; color: #fda085; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 5px; }
+        .ja-name { font-size: 36px; font-weight: 800; color: #222; display: flex; align-items: center; gap: 12px; }
+        .status-badge { font-size: 12px; background: #222; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+
+        /* --- 公式ハッシュタグ表示 --- */
+        .tag-container {
             display: flex;
-            flex-direction: column;
-            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
         }
-
-        .name-area {
-            margin-bottom: 30px;
-            position: relative;
-        }
-        
-        .en-name {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 14px;
-            font-weight: 900;
-            color: #fda085;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            margin-bottom: 5px;
-        }
-
-        .ja-name {
-            font-size: 36px;
-            font-weight: 800;
-            color: #222;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .status-badge {
-            font-size: 12px;
-            background: #222;
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        /* --- LIVEステータスランプの設定 --- */
-        .live-lamp-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .live-lamp {
-            width: 10px;
-            height: 10px;
-            background-color: #ff3333;
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 8px #ff3333;
-            animation: lampBlink 1.2s infinite alternate;
-        }
-        @keyframes lampBlink {
-            0% { opacity: 0.3; transform: scale(0.9); }
-            100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 12px #ff3333; }
-        }
-
-        /* プロフィールデータ表 */
-        .section-title {
-            font-family: 'Oswald', sans-serif;
-            font-size: 20px;
-            color: #222;
-            border-bottom: 2px solid #222;
-            padding-bottom: 5px;
-            margin-bottom: 15px;
-            letter-spacing: 2px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .section-title span {
-            font-size: 11px;
-            font-family: 'Noto Sans JP', sans-serif;
-            color: #fda085;
-            font-weight: 800;
-        }
-
-        .profile-data {
-            margin-bottom: 35px;
-        }
-
-        .data-row {
-            display: flex;
-            padding: 10px 0;
-            border-bottom: 1px solid #f0eadd;
-            font-size: 14px;
-        }
-
-        .data-key {
-            width: 110px;
+        .hashtag-badge {
+            background: #fff1eb;
+            border: 1px solid #fda085;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
             font-weight: 800;
             color: #e65c00;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hashtag-badge:hover {
+            background: #fda085;
+            color: white;
         }
 
-        .data-val {
-            flex: 1;
-            color: #444;
-            font-weight: 500;
+        .live-lamp-container { display: flex; align-items: center; gap: 8px; }
+        .live-lamp {
+            width: 10px; height: 10px; background-color: #ff3333; border-radius: 50%;
+            display: inline-block; box-shadow: 0 0 8px #ff3333; animation: lampBlink 1.2s infinite alternate;
         }
+        @keyframes lampBlink { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 12px #ff3333; } }
 
-        .goal-text {
-            color: #d35400;
-            font-weight: 800;
-            animation: pulse 2s infinite;
+        .section-title {
+            font-family: 'Oswald', sans-serif; font-size: 20px; color: #222; border-bottom: 2px solid #222;
+            padding-bottom: 5px; margin-bottom: 15px; letter-spacing: 2px; display: flex; justify-content: space-between; align-items: center;
         }
+        .section-title span { font-size: 11px; font-family: 'Noto Sans JP', sans-serif; color: #fda085; font-weight: 800; }
+
+        .profile-data { margin-bottom: 35px; }
+        .data-row { display: flex; padding: 10px 0; border-bottom: 1px solid #f0eadd; font-size: 14px; }
+        .data-key { width: 110px; font-weight: 800; color: #e65c00; }
+        .data-val { flex: 1; color: #444; font-weight: 500; }
+        .goal-text { color: #d35400; font-weight: 800; animation: pulse 2s infinite; }
 
         /* --- リンクボタン --- */
-        .sns-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
+        .sns-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
         .btn-holo {
-            position: relative;
-            display: flex;
-            align-items: center;
-            padding: 16px 24px;
-            background-color: #fff;
-            border: 2px solid #222;
-            border-radius: 14px;
-            color: #222;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 15px;
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            overflow: hidden;
-            box-shadow: 4px 4px 0px #222;
+            position: relative; display: flex; align-items: center; padding: 16px 24px; background-color: #fff;
+            border: 2px solid #222; border-radius: 14px; color: #222; text-decoration: none; font-weight: 800;
+            font-size: 15px; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); overflow: hidden; box-shadow: 4px 4px 0px #222;
         }
+        .btn-holo i { font-size: 20px; margin-right: 15px; width: 24px; text-align: center; transition: transform 0.3s ease; }
+        .btn-holo.twitch-main { background: #222; color: #fff; border-color: #222; box-shadow: 4px 4px 0px #fda085; }
+        .btn-holo.twitch-main i { color: #a370f7; }
+        .btn-holo:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0px #222; }
+        .btn-holo.twitch-main:hover { box-shadow: 7px 7px 0px #fda085; background: #333; }
+        .btn-holo:hover i { transform: scale(1.2) rotate(-8deg); }
 
-        .btn-holo i {
-            font-size: 20px;
-            margin-right: 15px;
-            width: 24px;
-            text-align: center;
-            transition: transform 0.3s ease;
-        }
-
-        .btn-holo.twitch-main {
-            background: #222;
-            color: #fff;
-            border-color: #222;
-            box-shadow: 4px 4px 0px #fda085;
-        }
-        .btn-holo.twitch-main i {
-            color: #a370f7;
-        }
-
-        .btn-holo:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 7px 7px 0px #222;
-        }
-        .btn-holo.twitch-main:hover {
-            box-shadow: 7px 7px 0px #fda085;
-            background: #333;
-        }
-
-        .btn-holo:hover i {
-            transform: scale(1.2) rotate(-8deg);
-        }
-
-        .btn-holo::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 100%);
-            transform: skewX(-25deg);
-            transition: all 0.75s ease;
-        }
-        .btn-holo:hover::before {
-            left: 150%;
-        }
-
-        /* --- 配信スケジュールセクション --- */
+        /* --- 配信スケジュール --- */
         .schedule-wrapper {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 960px;
-            margin: 0 20px 40px 20px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 24px;
-            padding: 30px;
-            box-shadow: 0 15px 35px rgba(253, 160, 133, 0.1);
+            position: relative; z-index: 1; width: 100%; max-width: 960px; margin: 0 20px 20px 20px;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px; padding: 30px; box-shadow: 0 15px 35px rgba(253, 160, 133, 0.1);
         }
-
-        .schedule-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .day-card {
-            background: #fff;
-            border: 2px solid #222;
-            border-radius: 12px;
-            padding: 12px 8px;
-            text-align: center;
-            box-shadow: 2px 2px 0px #222;
-        }
-
-        .day-name {
-            font-family: 'Oswald', sans-serif;
-            font-size: 16px;
-            font-weight: bold;
-            padding-bottom: 5px;
-            border-bottom: 2px solid #222;
-            margin-bottom: 8px;
-        }
-
+        .schedule-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 15px; }
+        .day-card { background: #fff; border: 2px solid #222; border-radius: 12px; padding: 12px 8px; text-align: center; box-shadow: 2px 2px 0px #222; }
+        .day-name { font-family: 'Oswald', sans-serif; font-size: 16px; font-weight: bold; padding-bottom: 5px; border-bottom: 2px solid #222; margin-bottom: 8px; }
         .day-card.sat .day-name { color: #2575fc; }
         .day-card.sun .day-name { color: #f857a6; }
+        .day-content { font-size: 12px; color: #444; min-height: 40px; word-break: break-all; font-weight: 500; }
 
-        .day-content {
-            font-size: 12px;
-            color: #444;
-            min-height: 40px;
-            word-break: break-all;
-            font-weight: 500;
+        /* --- アコーディオン自己紹介（ABOUT ME） --- */
+        .about-wrapper {
+            position: relative; z-index: 1; width: 100%; max-width: 960px; margin: 0 20px 40px 20px;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px; padding: 30px; box-shadow: 0 15px 35px rgba(253, 160, 133, 0.1);
+        }
+        .accordion-item {
+            background: #fff; border: 2px solid #222; border-radius: 12px; margin-bottom: 10px;
+            overflow: hidden; box-shadow: 2px 2px 0px #222;
+        }
+        .accordion-btn {
+            width: 100%; background: none; border: none; padding: 15px 20px; text-align: left;
+            font-size: 15px; font-weight: 800; color: #222; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center; transition: background 0.2s;
+        }
+        .accordion-btn:hover { background: #fff9f5; }
+        .accordion-content {
+            padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            font-size: 14px; color: #555; line-height: 1.6; border-top: 0px solid #222;
+        }
+        .accordion-item.active .accordion-content {
+            padding: 15px 20px; max-height: 200px; border-top: 2px solid #222; background: #fafafa;
         }
 
-        /* --- 管理画面・編集モーダルスタイル --- */
+        /* --- 管理画面・編集モーダル --- */
         .admin-trigger {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #222;
-            color: #fff;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 100;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            font-size: 12px;
-            transition: all 0.2s;
+            position: fixed; bottom: 20px; right: 20px; background: #222; color: #fff; border: none;
+            padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; z-index: 100; font-size: 12px;
         }
-        .admin-trigger:hover { background: #444; transform: scale(1.05); }
-
         .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.3s ease;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6);
+            z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
         }
         .modal-overlay.active { opacity: 1; pointer-events: auto; }
-
-        .admin-modal {
-            background: #fff;
-            padding: 30px;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-        .admin-modal h3 { margin-bottom: 15px; color: #e65c00; }
-        .edit-row { display: flex; margin-bottom: 10px; align-items: center; }
-        .edit-row label { width: 50px; font-weight: bold; font-size: 14px; }
-        .edit-row input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+        .admin-modal { background: #fff; padding: 25px; border-radius: 20px; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+        .admin-modal h3 { margin-bottom: 15px; color: #e65c00; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .admin-modal h4 { margin: 15px 0 8px 0; color: #222; font-size: 14px; }
+        .edit-row { display: flex; margin-bottom: 8px; align-items: center; }
+        .edit-row label { width: 60px; font-weight: bold; font-size: 13px; }
+        .edit-row input[type="text"], .edit-row input[type="datetime-local"] { flex: 1; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
         .modal-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
         .modal-btns button { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
         .btn-save { background: #fda085; color: white; }
@@ -522,6 +372,12 @@
 </head>
 <body>
 
+    <!-- 配信中バナー -->
+    <div id="live-banner">
+        🔴 NOW ON LIVE！配信が始まりました！ <a href="https://www.twitch.tv/mikanaisu_twitch" target="_blank">ここから見に行く ➔</a>
+    </div>
+
+    <!-- かわいいロード画面 -->
     <div id="loading-screen">
         <div class="loader-dots">
             <div class="dot"></div>
@@ -533,6 +389,13 @@
 
     <div class="bg-line"></div>
 
+    <!-- カウントダウンタイマー -->
+    <div id="timer-container">
+        <div class="timer-title" id="timer-title-text">⏰ 次回配信まであと...</div>
+        <div class="timer-display" id="timer-countdown">00日 00時間 00分 00秒</div>
+    </div>
+
+    <!-- メインカード -->
     <div class="main-wrapper">
         <div class="visual-side">
             <div class="profile-img-wrap">
@@ -550,6 +413,17 @@
                 <h1 class="ja-name">みかん <span class="status-badge">3rd GRADE</span></h1>
             </div>
 
+            <!-- 公式ハッシュタグコーナー -->
+            <div class="tag-container">
+                <div class="hashtag-badge" onclick="copyTag('#みかんラジオ')">
+                    <i class="fas fa-hashtag"></i> #みかんラジオ <span style="font-size:10px; opacity:0.7;">📋</span>
+                </div>
+                <div class="hashtag-badge" onclick="copyTag('#みかんあーと')">
+                    <i class="fas fa-hashtag"></i> #みかんあーと <span style="font-size:10px; opacity:0.7;">📋</span>
+                </div>
+            </div>
+
+            <!-- プロフィールセクション -->
             <div class="profile-data">
                 <h2 class="section-title">PROFILE <span>プロフィール</span></h2>
                 <div class="data-row">
@@ -576,6 +450,7 @@
                 </div>
             </div>
 
+            <!-- リンク集セクション -->
             <div class="links-area">
                 <h2 class="section-title">SNS LINKS <span>リンク集</span></h2>
                 <div class="sns-grid">
@@ -596,6 +471,7 @@
         </div>
     </div>
 
+    <!-- 配信スケジュールセクション -->
     <div class="schedule-wrapper">
         <h2 class="section-title">WEEKLY SCHEDULE <span>配信スケジュール</span></h2>
         <div class="schedule-grid">
@@ -609,11 +485,50 @@
         </div>
     </div>
 
+    <!-- 自己紹介アコーディオンセクション -->
+    <div class="about-wrapper">
+        <h2 class="section-title">ABOUT ME <span>自己紹介一問一答</span></h2>
+        
+        <div class="accordion-item">
+            <button class="accordion-btn" onclick="toggleAccordion(this)">💬 どんな配信をしてるの？ <i class="fas fa-chevron-down"></i></button>
+            <div class="accordion-content">Twitchを中心に、主にVALORANTなどのゲーム配信や雑談配信を行っています！リスナーのみんなとワイワイ楽しくおしゃべりするのが大好きです。</div>
+        </div>
+        
+        <div class="accordion-item">
+            <button class="accordion-btn" onclick="toggleAccordion(this)">🏐 部活や趣味は何？ <i class="fas fa-chevron-down"></i></button>
+            <div class="accordion-content">学校ではバレーボール部に所属して汗を流しています！音楽は優里さんをよく聴きます。</div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-btn" onclick="toggleAccordion(this)">🎯 今の目標は？ <i class="fas fa-chevron-down"></i></button>
+            <div class="accordion-content">まずは高校受験をしっかり突破すること！そして、配信ではTwitchのフォロワー500人突破を目指してがんばっています。応援よろしくお願いします！</div>
+        </div>
+    </div>
+
+    <!-- 管理画面用トリガーボタン -->
     <button class="admin-trigger" onclick="openAdmin()"><i class="fas fa-cog"></i> 管理画面</button>
 
+    <!-- 管理画面モーダルウインドウ -->
     <div class="modal-overlay" id="adminModal">
         <div class="admin-modal">
-            <h3>スケジュール編集</h3>
+            <h3>管理設定画面</h3>
+            
+            <h4>🔴 配信ステータス設定</h4>
+            <div class="edit-row">
+                <label>配信状態</label>
+                <input type="radio" name="live_status" id="status-off" value="off" checked> <label for="status-off" style="width:auto; margin-right:15px;">配信外</label>
+                <input type="radio" name="live_status" id="status-on" value="on"> <label for="status-on" style="width:auto;">配信中 (バナー表示)</label>
+            </div>
+            <div class="edit-row">
+                <label>タイマー名</label>
+                <input type="text" id="input-timer-title" placeholder="次回配信まで、など">
+            </div>
+            <div class="edit-row">
+                <label>目標日時</label>
+                <input type="datetime-local" id="input-timer-date">
+            </div>
+
+            <h4>🗓️ スケジュール編集</h4>
             <div id="scheduleForm">
                 <div class="edit-row"><label>月</label><input type="text" id="input-mon"></div>
                 <div class="edit-row"><label>火</label><input type="text" id="input-tue"></div>
@@ -624,74 +539,156 @@
                 <div class="edit-row"><label>日</label><input type="text" id="input-sun"></div>
                 <div class="modal-btns">
                     <button class="btn-cancel" onclick="closeAdmin()">キャンセル</button>
-                    <button class="btn-save" onclick="saveSchedule()">保存する</button>
+                    <button class="btn-save" onclick="saveAllSettings()">設定を保存する</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- 💡 ロジック（JavaScript） -->
     <script>
-        // 1. かわいいロード画面の制御
+        // --- 🔐 パスワードのハッシュ値（susi8181の暗号データ） ---
+        const SUPER_SECRET_HASH = "5b5cd9189025fe2b7042079a499c35b8fc6b8fe72b07e5954a20b92db200da61";
+
+        // 入力された文字をSHA-256で暗号化する関数
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // 1. ロード画面の制御
         window.addEventListener('load', function() {
             const loader = document.getElementById('loading-screen');
-            // ページが完全に読み込まれたら、少しだけ余韻を残してフェードアウト
             setTimeout(() => {
                 loader.style.opacity = '0';
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                }, 600);
-            }, 1000); // 1秒間ロード画面を表示
+                setTimeout(() => { loader.style.display = 'none'; }, 600);
+            }, 1000);
         });
 
         // 2. マウス追従キラキラエフェクト
         document.addEventListener('mousemove', function(e) {
             if (Math.random() > 0.15) return;
-
             const sparkle = document.createElement('div');
             sparkle.className = 'sparkle';
             sparkle.innerHTML = '✨';
             sparkle.style.left = e.pageX + 'px';
             sparkle.style.top = e.pageY + 'px';
-
             const size = Math.random() * 10 + 10;
             sparkle.style.fontSize = size + 'px';
-            
             const colors = ['#fda085', '#f6d365', '#ffcc00', '#ff6600'];
             sparkle.style.color = colors[Math.floor(Math.random() * colors.length)];
-
             document.body.appendChild(sparkle);
-
-            setTimeout(() => { scribble.remove(); }, 800);
+            setTimeout(() => { sparkle.remove(); }, 800);
         });
 
         // 3. ボイス再生機能
         function playVoice() {
-            const audio = new Audio('voice.mp3'); // 同じフォルダに voice.mp3 を置くと鳴ります
+            const audio = new Audio('voice.mp3');
             audio.play().catch(error => {
-                alert("同じフォルダに「voice.mp3」という音声ファイルを置くと、あなたの声やBGMをここで再生できるようになります！🎧");
+                alert("同じフォルダに「voice.mp3」を置くと声が流れるよ！🎧");
             });
         }
 
-        // 4. スケジュール管理機能（パスワード：susi8181）
+        // 4. ハッシュタグのコピー機能
+        function copyTag(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert(text + " をコピーしたよ！SNSで使ってね！✨");
+            });
+        }
+
+        // 5. 自己紹介アコーディオンの開閉
+        function toggleAccordion(btn) {
+            const item = btn.parentElement;
+            item.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if(item.classList.contains('active')) {
+                icon.className = "fas fa-chevron-up";
+            } else {
+                icon.className = "fas fa-chevron-down";
+            }
+        }
+
+        // 6. システム全体のデータ管理
         const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        let countdownInterval;
 
         window.onload = function() {
             days.forEach(day => {
                 const savedData = localStorage.getItem('sched_' + day);
-                if (savedData) {
-                    document.getElementById('disp-' + day).innerText = savedData;
-                }
+                if (savedData) document.getElementById('disp-' + day).innerText = savedData;
             });
+
+            const liveStatus = localStorage.getItem('mikan_live_status') || 'off';
+            const timerTitle = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
+            const timerDate = localStorage.getItem('mikan_timer_date') || '';
+
+            document.getElementById('timer-title-text').innerText = timerTitle;
+
+            if (liveStatus === 'on') {
+                document.getElementById('live-banner').style.display = 'block';
+                document.getElementById('timer-container').style.display = 'none';
+            } else {
+                document.getElementById('live-banner').style.display = 'none';
+                if (timerDate) {
+                    document.getElementById('timer-container').style.display = 'block';
+                    startCountdown(timerDate);
+                } else {
+                    document.getElementById('timer-container').style.display = 'none';
+                }
+            }
         };
 
-        function openAdmin() {
+        function startCountdown(targetDateStr) {
+            if (countdownInterval) clearInterval(countdownInterval);
+            const targetDate = new Date(targetDateStr).getTime();
+
+            function updateTimer() {
+                const now = new Date().getTime();
+                const diff = targetDate - now;
+
+                if (diff <= 0) {
+                    document.getElementById('timer-countdown').innerText = "まもなくスタート！";
+                    clearInterval(countdownInterval);
+                    return;
+                }
+
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('timer-countdown').innerText = 
+                    `${String(d).padStart(2, '0')}日 ${String(h).padStart(2, '0')}時間 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+            }
+ UpdateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 管理画面を開く（暗号による安全な認証）
+        async function openAdmin() {
             const password = prompt("パスワードを入力してください：");
-            if (password === "susi8181") {
+            if (password === null) return; // キャンセルされた場合は何もしない
+
+            // 入力された文字を暗号化
+            const inputHash = await sha256(password);
+
+            // 暗号データ同士を比較
+            if (inputHash === SUPER_SECRET_HASH) {
                 days.forEach(day => {
                     document.getElementById('input-' + day).value = document.getElementById('disp-' + day).innerText;
                 });
+                
+                const currentStatus = localStorage.getItem('mikan_live_status') || 'off';
+                if (currentStatus === 'on') document.getElementById('status-on').checked = true;
+                else document.getElementById('status-off').checked = true;
+
+                document.getElementById('input-timer-title').value = localStorage.getItem('mikan_timer_title') || '⏰ 次回配信まであと...';
+                document.getElementById('input-timer-date').value = localStorage.getItem('mikan_timer_date') || '';
+
                 document.getElementById('adminModal').classList.add('active');
-            } else if (password !== null) {
+            } else {
                 alert("パスワードが違います。");
             }
         }
@@ -700,13 +697,37 @@
             document.getElementById('adminModal').classList.remove('active');
         }
 
-        function saveSchedule() {
+        function saveAllSettings() {
             days.forEach(day => {
                 const val = document.getElementById('input-' + day).value;
                 localStorage.setItem('sched_' + day, val);
                 document.getElementById('disp-' + day).innerText = val || "お休み";
             });
-            alert("スケジュールを更新しました！");
+
+            const isLive = document.getElementById('status-on').checked ? 'on' : 'off';
+            const titleVal = document.getElementById('input-timer-title').value || '⏰ 次回配信まであと...';
+            const dateVal = document.getElementById('input-timer-date').value;
+
+            localStorage.setItem('mikan_live_status', isLive);
+            localStorage.setItem('mikan_timer_title', titleVal);
+            localStorage.setItem('mikan_timer_date', dateVal);
+
+            document.getElementById('timer-title-text').innerText = titleVal;
+            if (isLive === 'on') {
+                document.getElementById('live-banner').style.display = 'block';
+                document.getElementById('timer-container').style.display = 'none';
+                if (countdownInterval) clearInterval(countdownInterval);
+            } else {
+                document.getElementById('live-banner').style.display = 'none';
+                if (dateVal) {
+                    document.getElementById('timer-container').style.display = 'block';
+                    startCountdown(dateVal);
+                } else {
+                    document.getElementById('timer-container').style.display = 'none';
+                }
+            }
+
+            alert("すべての設定を安全に更新しました！");
             closeAdmin();
         }
     </script>
